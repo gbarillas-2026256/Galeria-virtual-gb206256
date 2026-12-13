@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Generador Rex solo trae letras A-Z (sin números, tildes ni signos).
+  unicode-range limita la fuente a esas letras: todo lo demás cae
+  automáticamente a Orbitron, así nunca se ven cajitas vacías.
+*/
+@font-face {
+  font-family: 'Generador Rex';
+  src: url('/fonts/GeneradorRex.woff2') format('woff2'),
+       url('/fonts/GeneradorRex.ttf') format('truetype'),
+       url('/fonts/GeneradorRex.otf') format('opentype');
+  font-display: swap;
+  unicode-range: U+0041-005A, U+0061-007A;
+}
+
+@layer base {
+  html { background: #0B0B0D; }
+  body {
+    @apply bg-carbon font-mono text-silver antialiased;
+    background-image:
+      radial-gradient(ellipse at top, rgba(239, 64, 54, 0.10), transparent 55%),
+      linear-gradient(rgba(239, 64, 54, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(239, 64, 54, 0.04) 1px, transparent 1px);
+    background-size: auto, 40px 40px, 40px 40px;
+  }
+  /* scanlines */
+  body::after {
+    content: '';
+    position: fixed; inset: 0; pointer-events: none; z-index: 60;
+    background: repeating-linear-gradient(to bottom, rgba(255,255,255,.03) 0, rgba(255,255,255,.03) 1px, transparent 1px, transparent 3px);
+  }
+  ::selection { background: #EF4036; color: #000; }
+}
+
+@layer components {
+  .hud { @apply relative border border-nerv/40 bg-panel/80; }
+  .hud::before, .hud::after {
+    content: ''; position: absolute; width: 14px; height: 14px; border: 2px solid #EF4036; pointer-events: none;
+  }
+  .hud::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+  .hud::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+
+  /* títulos grandes: Generador Rex (rugosa, solo para tamaños grandes) */
+  .title-rex { @apply font-rex uppercase tracking-widest; }
+  /* títulos pequeños: Orbitron (legible en tamaños chicos) */
+  .title-tech { @apply font-tech uppercase tracking-wider; }
+
+  .btn {
+    @apply inline-block border border-nerv px-5 py-2 text-sm uppercase tracking-widest text-nerv transition hover:bg-nerv hover:text-black;
+  }
+  .btn-solid { @apply bg-nerv text-black hover:bg-white hover:border-white; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
