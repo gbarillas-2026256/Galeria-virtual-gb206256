@@ -21,7 +21,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 border-b border-nerv/40 bg-carbon/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
         <TLink to="/" className="title-rex text-sm text-white md:text-base">
-          <span className="text-nerv">▌</span> Galería <span className="text-nerv">//</span> MAGI
+          <span className="text-nerv">▌</span> Galería <span className="text-nerv">//</span> CHAOS
           <span className="ml-2 animate-blink text-nerv">●</span>
         </TLink>
 

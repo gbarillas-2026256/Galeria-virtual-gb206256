@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
+import { useI18n } from '../context/I18nContext'
 
 const RED = '#EF4036'
 const clamp = (v) => Math.min(1, Math.max(0, v))
@@ -46,7 +47,7 @@ function cardFace(ctx, cw, ch) {
   ctx.fillStyle = RED
   ctx.textAlign = 'center'
   ctx.font = `${Math.round(cw * 0.065)}px "Share Tech Mono", monospace`
-  ctx.fillText('MAGI-01', cw / 2, y + 36)
+  ctx.fillText('CHAOS-01', cw / 2, y + 36)
   ctx.fillText('// PORTAL OPEN', cw / 2, y + ch - 26)
   ctx.restore()
 }
@@ -77,7 +78,7 @@ function drawPortal(ctx, cx, cy, r, time, fancy) {
   ctx.restore()
 }
 
-function frame(ctx, w, h, t, time, mobile) {
+function frame(ctx, w, h, t, time, mobile, message) {
   ctx.clearRect(0, 0, w, h)
   const cx = w / 2, cy = h / 2
   const maxR = Math.hypot(w, h) / 2 + 30
@@ -115,6 +116,17 @@ function frame(ctx, w, h, t, time, mobile) {
     ctx.restore()
   }
 
+  // mensaje de espera, visible mientras el portal cubre la pantalla
+  if (cover > 0.25 && reveal < 0.4) {
+    ctx.save()
+    ctx.globalAlpha = Math.min(1, (cover - 0.25) * 3) * (1 - seg(reveal, 0, 0.4))
+    ctx.fillStyle = '#fff'
+    ctx.textAlign = 'center'
+    ctx.font = `${mobile ? 13 : 16}px "Share Tech Mono", monospace`
+    ctx.fillText(message, cx, cy + 6)
+    ctx.restore()
+  }
+
   // revelado: agujero circular que crece
   if (reveal > 0) {
     const hr = maxR * ease(reveal)
@@ -131,6 +143,9 @@ function frame(ctx, w, h, t, time, mobile) {
 }
 
 const BakuganTransition = forwardRef(function BakuganTransition(_, ref) {
+  const { t } = useI18n()
+  const message = useRef('')
+  message.current = t('loading.connecting')
   const canvasRef = useRef(null)
   const running = useRef(false)
   const raf = useRef(0)
@@ -158,11 +173,12 @@ const BakuganTransition = forwardRef(function BakuganTransition(_, ref) {
       const midAt = mobile ? 0.45 : 0.78
       const start = performance.now()
       let fired = false
+      const text = message.current
 
       const tick = (now) => {
         const e = now - start
         const t = Math.min(1, e / D)
-        frame(ctx, w, h, t, e, mobile)
+        frame(ctx, w, h, t, e, mobile, text)
         if (!fired && t >= midAt) { fired = true; onMid() }
         if (t < 1) {
           raf.current = requestAnimationFrame(tick)

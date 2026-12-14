@@ -2,7 +2,7 @@ export const translations = {
   es: {
     'nav.home': 'Inicio', 'nav.gallery': 'Galería', 'nav.artist': 'Artista', 'nav.profile': 'Perfil', 'nav.contact': 'Contacto', 'nav.menu': 'Menú',
 
-    'home.kicker': '// SISTEMA MAGI · ACCESO CONCEDIDO',
+    'home.kicker': '// SISTEMA CHAOS · ACCESO CONCEDIDO',
     'home.title': 'Galería de Arte Virtual',
     'home.subtitle': 'Dibujos, pinturas e ilustraciones geek y otaku. Explora cada obra como una entrada de Pokédex dentro de la base NERV.',
     'home.cta': 'Entrar a la galería', 'home.cta2': 'Ver un artista',
@@ -33,7 +33,9 @@ export const translations = {
     'contact.send': 'Enviar mensaje', 'contact.whatsapp': 'Escribir por WhatsApp', 'contact.follow': 'Redes sociales',
     'contact.note': 'Por ahora el formulario abre tu app de correo.',
 
-    'footer.text': 'Galería Virtual · hecho en Guatemala',
+    'footer.text': 'Galería Chaos · hecho en Guatemala',
+
+    'loading.connecting': 'CONECTANDO AL SISTEMA CHAOS…',
 
     'types.fuego': 'Fuego · Óleo', 'types.agua': 'Agua · Acrílico', 'types.electrico': 'Eléctrico · Digital',
     'types.planta': 'Planta · Acuarela', 'types.acero': 'Acero · Grafito', 'types.espectro': 'Espectro · Otaku',
@@ -41,7 +43,7 @@ export const translations = {
   en: {
     'nav.home': 'Home', 'nav.gallery': 'Gallery', 'nav.artist': 'Artist', 'nav.profile': 'Profile', 'nav.contact': 'Contact', 'nav.menu': 'Menu',
 
-    'home.kicker': '// MAGI SYSTEM · ACCESS GRANTED',
+    'home.kicker': '// CHAOS SYSTEM · ACCESS GRANTED',
     'home.title': 'Virtual Art Gallery',
     'home.subtitle': 'Geek and otaku drawings, paintings and illustrations. Explore every piece like a Pokédex entry inside the NERV base.',
     'home.cta': 'Enter the gallery', 'home.cta2': 'Meet an artist',
@@ -72,7 +74,9 @@ export const translations = {
     'contact.send': 'Send message', 'contact.whatsapp': 'Message on WhatsApp', 'contact.follow': 'Social media',
     'contact.note': 'For now the form opens your email app.',
 
-    'footer.text': 'Virtual Gallery · made in Guatemala',
+    'footer.text': 'Chaos Gallery · made in Guatemala',
+
+    'loading.connecting': 'CONNECTING TO THE CHAOS SYSTEM…',
 
     'types.fuego': 'Fire · Oil', 'types.agua': 'Water · Acrylic', 'types.electrico': 'Electric · Digital',
     'types.planta': 'Grass · Watercolor', 'types.acero': 'Steel · Graphite', 'types.espectro': 'Ghost · Otaku',

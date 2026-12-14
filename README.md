@@ -1,4 +1,4 @@
-# Galería Virtual // MAGI
+# Galería Chaos
 
 Galería de arte virtual geek/otaku con estilo Evangelion/NERV. **Fase 1: solo frontend con datos simulados.**
 
@@ -27,6 +27,11 @@ y el resto (tildes, números, signos) cae a Orbitron.
 - Build command: `npm run build`
 - Output directory: `dist`
 - Variable de entorno: `NODE_VERSION=20`
+
+## Backend (Fase 2.0)
+
+La API FastAPI vive en [`backend/`](backend/README.md) (SQLite local, JWT, moderación de obras).
+El frontend sigue usando datos simulados hasta la subfase 2.4.
 
 ## Documentación
 
