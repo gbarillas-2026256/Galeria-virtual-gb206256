@@ -1,0 +1,81 @@
+import io
+import os
+import shutil
+import tempfile
+from pathlib import Path
+
+# La configuración se fija ANTES de importar la app (usa una base y una carpeta temporales).
+TMP = Path(tempfile.mkdtemp(prefix="galeria_test_"))
+os.environ.update(
+    DATABASE_URL=f"sqlite:///{TMP}/test.db",
+    SECRET_KEY="k" * 48,
+    UPLOAD_DIR=str(TMP / "uploads"),
+    RATE_LIMIT_ENABLED="false",
+    ALLOWED_ORIGINS="http://localhost:5173,https://front.example.org",
+)
+
+import pytest  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+from PIL import Image  # noqa: E402
+from sqlalchemy import select  # noqa: E402
+
+from app import storage  # noqa: E402
+from app.db import Base, SessionLocal, engine  # noqa: E402
+from app.main import app  # noqa: E402
+from app.models import Usuario  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def clean_state():
+    Base.metadata.drop_all(engine)
+    Base.metadata.create_all(engine)
+    for sub in storage.SUBDIRS:
+        d = storage.UPLOAD_ROOT / sub
+        shutil.rmtree(d, ignore_errors=True)
+        d.mkdir(parents=True)
+    yield
+
+
+@pytest.fixture
+def client():
+    return TestClient(app)
+
+
+def img_bytes(fmt="PNG", size=(800, 600), color=(200, 30, 30), exif=None) -> bytes:
+    buf = io.BytesIO()
+    kwargs = {"exif": exif} if exif is not None else {}
+    Image.new("RGB", size, color).save(buf, fmt, **kwargs)
+    return buf.getvalue()
+
+
+def file_path(url: str) -> Path:
+    return storage.UPLOAD_ROOT / url[len(storage.URL_PREFIX) + 1 :]
+
+
+def register(client, email="ana@correo.com", nombre="Ana Pérez", password="clave-segura-1"):
+    r = client.post("/api/auth/register", json={"email": email, "password": password, "nombre": nombre})
+    assert r.status_code == 201, r.text
+    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+
+def make_admin(email):
+    with SessionLocal() as db:
+        u = db.scalar(select(Usuario).where(Usuario.email == email))
+        u.rol = "admin"
+        db.commit()
+
+
+def admin_headers(client, email="admin@correo.com"):
+    h = register(client, email, "Admin")
+    make_admin(email)
+    return h
+
+
+def upload(client, headers, titulo="Obra de prueba", tipo="fuego", img=None, filename="x.png", **extra):
+    data = {"titulo_es": titulo, "tecnica_es": "Óleo sobre lienzo", "tipo": tipo, **extra}
+    files = {"imagen": (filename, img if img is not None else img_bytes(), "image/png")}
+    return client.post("/api/artworks", data=data, files=files, headers=headers)
+
+
+def approve(client, admin, ref, aprobada=True, **body):
+    return client.patch(f"/api/admin/artworks/{ref}/approve", json={"aprobada": aprobada, **body}, headers=admin)

@@ -1,0 +1,10 @@
+venv/
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+*.db
+uploads/obras/*
+uploads/avatars/*
+!uploads/obras/.gitkeep
+!uploads/avatars/.gitkeep
