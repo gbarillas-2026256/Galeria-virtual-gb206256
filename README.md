@@ -29,10 +29,25 @@ y el resto (tildes, números, signos) cae a Orbitron.
 - Output directory: `dist`
 - Variable de entorno: `NODE_VERSION=20`
 
-## Backend (Fase 2.0)
+## Backend y conexión (Fases 2.0 y 2.4)
 
-La API FastAPI vive en [`backend/`](backend/README.md) (SQLite local, JWT, moderación de obras).
-El frontend sigue usando datos simulados hasta la subfase 2.4.
+La API FastAPI vive en [`backend/`](backend/README.md). El frontend se conecta a ella con la variable `VITE_API_URL`.
+
+**Probar todo en tu PC (dos terminales):**
+
+1. Backend (ver `backend/README.md` para crear el entorno, `.env`, migraciones y el admin):
+   ```bash
+   cd backend
+   uvicorn app.main:app --reload --port 8000
+   ```
+2. Frontend: crea `.env.local` en la raíz (no se sube a git) con el **origen** del backend, sin `/api`:
+   ```bash
+   cp .env.example .env.local      # Windows: copy .env.example .env.local
+   npm run dev                     # http://localhost:5173
+   ```
+3. Flujo: registrarse → subir obra (queda *pendiente*) → entrar como admin → Panel Admin → aprobar → la obra aparece en la galería con su número Pokédex.
+
+**Sin `VITE_API_URL`** (como en el sitio publicado hoy) el frontend no hace peticiones: muestra las obras de ejemplo con el letrero *MODO DEMO* y oculta los enlaces de cuenta. Las variables `VITE_*` se incorporan al compilar: si las cambias en Cloudflare hay que volver a desplegar.
 
 ## Documentación
 

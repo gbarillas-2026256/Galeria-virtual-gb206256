@@ -16,7 +16,11 @@ export function SeenProvider({ children }) {
   const markSeen = useCallback((id) => {
     setSeen((prev) => (prev.has(id) ? prev : new Set(prev).add(id)))
   }, [])
+  // Une una lista (p. ej. el progreso del servidor) con el progreso local
+  const addMany = useCallback((ids) => {
+    setSeen((prev) => (ids.every((i) => prev.has(i)) ? prev : new Set([...prev, ...ids])))
+  }, [])
   const resetSeen = useCallback(() => setSeen(new Set()), [])
 
-  return <Ctx.Provider value={{ seen, markSeen, resetSeen }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ seen, markSeen, addMany, resetSeen }}>{children}</Ctx.Provider>
 }

@@ -1,14 +1,20 @@
 import { useCallback, useRef } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { NavCtx } from './context/NavContext'
+import { RequireAuth, RequireRole } from './components/AuthGuard'
 import BakuganTransition from './components/BakuganTransition'
 import Navbar from './components/Navbar'
 import T from './components/T'
-import Home from './pages/Home'
-import Gallery from './pages/Gallery'
+import { NavCtx } from './context/NavContext'
+import Admin from './pages/Admin'
 import ArtistProfile from './pages/ArtistProfile'
-import Profile from './pages/Profile'
 import Contact from './pages/Contact'
+import Gallery from './pages/Gallery'
+import Home from './pages/Home'
+import Login from './pages/Login'
+import MyArtworks from './pages/MyArtworks'
+import Profile from './pages/Profile'
+import Register from './pages/Register'
+import Upload from './pages/Upload'
 
 export default function App() {
   const navigate = useNavigate()
@@ -38,6 +44,11 @@ export default function App() {
           <Route path="/artista/:id?" element={<ArtistProfile />} />
           <Route path="/perfil" element={<Profile />} />
           <Route path="/contacto" element={<Contact />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/subir" element={<RequireAuth><Upload /></RequireAuth>} />
+          <Route path="/mis-obras" element={<RequireAuth><MyArtworks /></RequireAuth>} />
+          <Route path="/admin" element={<RequireRole role="admin"><Admin /></RequireRole>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

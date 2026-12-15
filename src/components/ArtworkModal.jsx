@@ -5,10 +5,10 @@ import T from './T'
 import TLink from './TLink'
 import TypeBadge from './TypeBadge'
 
-export default function ArtworkModal({ artwork: a, onClose }) {
+export default function ArtworkModal({ artwork: a, artist: artistProp, onClose }) {
   const { L } = useI18n()
   const { artistById } = useGalleryData()
-  const artist = artistById[a.artistId]
+  const artist = artistProp ?? artistById[a.artistId]
   const closeRef = useRef(null)
 
   useEffect(() => {
@@ -79,34 +79,46 @@ export default function ArtworkModal({ artwork: a, onClose }) {
           <img src={a.image} alt={L(a.title)} className="mx-auto max-h-56 w-auto border border-nerv/30 object-contain" />
 
           <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[130px_1fr]">
-            {rows.map(([k, v]) => (
+            {rows.filter(([, v]) => v !== null && v !== undefined && v !== '').map(([k, v]) => (
               <div key={k} className="contents">
                 <T k={k} as="dt" className="text-xs uppercase tracking-widest text-nerv" />
                 <dd className="text-silver">{v}</dd>
               </div>
             ))}
-            <T k="modal.references" as="dt" className="text-xs uppercase tracking-widest text-nerv" />
-            <dd className="flex flex-wrap gap-2">
-              {a.references.map((r) => (
-                <span key={r} className="border border-silver/30 px-2 py-0.5 text-xs">{r}</span>
-              ))}
-            </dd>
-            <T k="modal.description" as="dt" className="text-xs uppercase tracking-widest text-nerv" />
-            <dd className="text-silver">{L(a.description)}</dd>
+            {a.references.length > 0 && (
+              <>
+                <T k="modal.references" as="dt" className="text-xs uppercase tracking-widest text-nerv" />
+                <dd className="flex flex-wrap gap-2">
+                  {a.references.map((r) => (
+                    <span key={r} className="border border-silver/30 px-2 py-0.5 text-xs">{r}</span>
+                  ))}
+                </dd>
+              </>
+            )}
+            {L(a.description) && (
+              <>
+                <T k="modal.description" as="dt" className="text-xs uppercase tracking-widest text-nerv" />
+                <dd className="text-silver">{L(a.description)}</dd>
+              </>
+            )}
             {a.instagram && (
               <>
                 <T k="modal.instagram" as="dt" className="text-xs uppercase tracking-widest text-nerv" />
                 <dd><a href={a.instagram} target="_blank" rel="noreferrer" className="underline hover:text-nerv">Instagram ↗</a></dd>
               </>
             )}
-            <T k="modal.socials" as="dt" className="text-xs uppercase tracking-widest text-nerv" />
-            <dd className="flex flex-wrap gap-3">
-              {artist.socials.map((s) => (
-                <a key={s.label} href={s.url} target="_blank" rel="noreferrer" className="underline hover:text-nerv">
-                  {s.label} ↗
-                </a>
-              ))}
-            </dd>
+            {artist.socials.length > 0 && (
+              <>
+                <T k="modal.socials" as="dt" className="text-xs uppercase tracking-widest text-nerv" />
+                <dd className="flex flex-wrap gap-3">
+                  {artist.socials.map((s) => (
+                    <a key={s.label + s.url} href={s.url} target="_blank" rel="noreferrer" className="underline hover:text-nerv">
+                      {s.label} ↗
+                    </a>
+                  ))}
+                </dd>
+              </>
+            )}
           </dl>
         </section>
       </div>

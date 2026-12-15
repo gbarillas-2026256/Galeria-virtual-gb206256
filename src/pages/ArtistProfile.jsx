@@ -3,6 +3,9 @@ import { useParams } from 'react-router-dom'
 import { useGalleryData } from '../data/useGalleryData'
 import { useI18n } from '../context/I18nContext'
 import { useSeen } from '../context/SeenContext'
+import { useOpenArtwork } from '../hooks/useOpenArtwork'
+import LoadingPanel from '../components/LoadingPanel'
+import StatusBadge from '../components/StatusBadge'
 import T from '../components/T'
 import TLink from '../components/TLink'
 import ArtworkCard from '../components/ArtworkCard'
@@ -10,17 +13,29 @@ import ArtworkModal from '../components/ArtworkModal'
 
 export default function ArtistProfile() {
   const { id } = useParams()
-  const { artists, artworks } = useGalleryData()
+  const { artists, artworks, loading } = useGalleryData()
   const { L } = useI18n()
-  const { seen, markSeen } = useSeen()
+  const { seen } = useSeen()
+  const openArtwork = useOpenArtwork()
   const [selected, setSelected] = useState(null)
 
   const artist = artists.find((a) => a.id === id) ?? artists[0]
-  const works = artworks.filter((a) => a.artistId === artist.id)
-  const open = (a) => { markSeen(a.id); setSelected(a) }
+  const works = artist ? artworks.filter((a) => a.artistId === artist.id) : []
+  const open = (a) => { openArtwork(a); setSelected(a) }
+
+  if (loading) return <section className="mx-auto max-w-6xl px-4 py-10"><LoadingPanel /></section>
+  if (!artist) {
+    return (
+      <section className="mx-auto max-w-6xl px-4 py-10">
+        <StatusBadge />
+        <T k="artist.none" as="p" className="mt-16 text-center text-silver/70" />
+      </section>
+    )
+  }
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-10">
+      <StatusBadge />
       <nav className="mb-6 flex flex-wrap items-center gap-2 text-xs uppercase tracking-widest" aria-label="Artistas">
         <T k="artist.select" className="text-silver/60" />
         {artists.map((a) => (

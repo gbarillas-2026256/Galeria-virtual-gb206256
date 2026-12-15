@@ -27,7 +27,7 @@ export default function Home() {
   const { seen } = useSeen()
   const { L } = useI18n()
   const count = artworks.filter((a) => seen.has(a.id)).length
-  const pct = Math.round((count / artworks.length) * 100)
+  const pct = artworks.length ? Math.round((count / artworks.length) * 100) : 0
   const stats = [
     ['home.works', artworks.length],
     ['home.artists', artists.length],
@@ -43,7 +43,7 @@ export default function Home() {
           <T k="home.subtitle" as="p" className="mt-5 max-w-xl text-silver/80" />
           <div className="mt-8 flex flex-wrap gap-3">
             <TLink to="/galeria" className="btn btn-solid"><T k="home.cta" /></TLink>
-            <TLink to="/artista/nadia-ixchel" className="btn"><T k="home.cta2" /></TLink>
+            <TLink to="/artista" className="btn"><T k="home.cta2" /></TLink>
           </div>
         </div>
         <Radar />
@@ -65,11 +65,11 @@ export default function Home() {
         <div className="h-2 bg-black"><div className="h-full bg-nerv transition-all" style={{ width: `${pct}%` }} /></div>
       </div>
 
-      <T k="home.featured" as="h2" className="title-rex mb-4 mt-14 block text-xl text-white" />
+      {artworks.length > 0 && <T k="home.featured" as="h2" className="title-rex mb-4 mt-14 block text-xl text-white" />}
       <div className="grid gap-4 sm:grid-cols-3">
-        {artworks.slice(0, 3).map((a) => (
+        {[...artworks].sort((a, b) => Number(b.featured ?? 0) - Number(a.featured ?? 0)).slice(0, 3).map((a) => (
           <TLink key={a.id} to="/galeria" className="hud block transition hover:-translate-y-1 hover:border-nerv">
-            <img src={a.image} alt={L(a.title)} loading="lazy" className="aspect-[4/5] w-full object-cover" />
+            <img src={a.thumb || a.image} alt={L(a.title)} loading="lazy" className="aspect-[4/5] w-full object-cover" />
             <p className="title-tech p-3 text-xs text-white">{L(a.title)}</p>
           </TLink>
         ))}

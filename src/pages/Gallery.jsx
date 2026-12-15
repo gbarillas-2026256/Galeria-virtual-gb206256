@@ -2,6 +2,9 @@ import { useMemo, useState } from 'react'
 import { useGalleryData } from '../data/useGalleryData'
 import { useI18n } from '../context/I18nContext'
 import { useSeen } from '../context/SeenContext'
+import { useOpenArtwork } from '../hooks/useOpenArtwork'
+import LoadingPanel from '../components/LoadingPanel'
+import StatusBadge from '../components/StatusBadge'
 import T from '../components/T'
 import ArtworkCard from '../components/ArtworkCard'
 import ArtworkModal from '../components/ArtworkModal'
@@ -27,9 +30,10 @@ function Sel({ k, value, onChange, children }) {
 }
 
 export default function Gallery() {
-  const { artworks, artists, types, artistById } = useGalleryData()
+  const { artworks, artists, types, artistById, loading } = useGalleryData()
   const { t, L, lang } = useI18n()
-  const { seen, markSeen } = useSeen()
+  const { seen } = useSeen()
+  const openArtwork = useOpenArtwork()
   const [q, setQ] = useState('')
   const [f, setF] = useState(empty)
   const [selected, setSelected] = useState(null)
@@ -51,14 +55,19 @@ export default function Gallery() {
   }, [artworks, artistById, q, f, L, lang])
 
   const seenCount = artworks.filter((a) => seen.has(a.id)).length
-  const pct = Math.round((seenCount / artworks.length) * 100)
+  const pct = artworks.length ? Math.round((seenCount / artworks.length) * 100) : 0
   const set = (key) => (v) => setF((p) => ({ ...p, [key]: v }))
-  const open = (a) => { markSeen(a.id); setSelected(a) }
+  const open = (a) => { openArtwork(a); setSelected(a) }
+
+  if (loading) return <section className="mx-auto max-w-6xl px-4 py-10"><LoadingPanel /></section>
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-10">
       <T k="gallery.title" as="h1" className="title-rex block text-3xl text-white md:text-4xl" />
+      <div className="mt-4"><StatusBadge /></div>
+      {artworks.length === 0 && <T k="gallery.noWorks" as="p" className="mt-16 text-center text-silver/70" />}
 
+      {artworks.length > 0 && (<>
       <div className="hud mt-6 p-4">
         <div className="mb-2 flex justify-between text-xs uppercase tracking-widest">
           <T k="gallery.progress" />
@@ -110,6 +119,8 @@ export default function Gallery() {
           ))}
         </div>
       )}
+
+      </>)}
 
       {selected && <ArtworkModal artwork={selected} onClose={() => setSelected(null)} />}
     </section>

@@ -1,8 +1,3 @@
-import { artists, artworks, types } from './mockData'
-
-const artistById = Object.fromEntries(artists.map((a) => [a.id, a]))
-
-// Fase 2: aquí se cambia el mock por la API (ver docs/ANALISIS.md)
-export function useGalleryData() {
-  return { artworks, artists, types, artistById, loading: false }
-}
+// Los componentes siguen importando desde aquí; los datos vienen de GalleryDataProvider
+// (API real con caché en localStorage y respaldo a mockData.js).
+export { useGalleryData } from './GalleryDataContext'
