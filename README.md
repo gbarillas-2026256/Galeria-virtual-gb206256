@@ -1,8 +1,9 @@
 # Galería Chaos
 
-Galería de arte virtual geek/otaku con estilo Evangelion/NERV. **Fase 1: solo frontend con datos simulados.**
+Galería de arte virtual geek/otaku con estilo Evangelion/NERV (**Frontend React + API FastAPI**).
 
-- React 18 + Vite 5 + Tailwind CSS 3 + React Router 6
+- React 18 + Vite 6 + Tailwind CSS 3 + React Router 6
+- Backend en Python + FastAPI + SQLAlchemy + Alembic + autenticación JWT (`35` pruebas en `pytest`)
 - Galería tipo Pokédex (tipos con color, buscador, barra de captura, filtros)
 - Transición tipo Bakugan (Canvas 2D, simplificada en móvil, sin sonido)
 - Español / English sin recargar (`data-i18n`, `data-lang`, `aria-pressed`)
