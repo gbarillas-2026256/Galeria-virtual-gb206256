@@ -5,11 +5,21 @@ from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from .config import settings
 
-IS_SQLITE = settings.database_url.startswith("sqlite")
+DATABASE_URL = settings.sqlalchemy_url
+IS_SQLITE = DATABASE_URL.startswith("sqlite")
+IS_PSYCOPG3 = DATABASE_URL.startswith("postgresql+psycopg://")
+
+connect_args: dict = {}
+if IS_SQLITE:
+    connect_args = {"check_same_thread": False}
+elif IS_PSYCOPG3:
+    # Compatible con el pooler en modo transacción de Supabase (pgbouncer):
+    # desactiva los prepared statements de psycopg 3.
+    connect_args = {"prepare_threshold": None}
 
 engine = create_engine(
-    settings.database_url,
-    connect_args={"check_same_thread": False} if IS_SQLITE else {},
+    DATABASE_URL,
+    connect_args=connect_args,
     pool_pre_ping=True,
     json_serializer=lambda obj: json.dumps(obj, ensure_ascii=False),
 )

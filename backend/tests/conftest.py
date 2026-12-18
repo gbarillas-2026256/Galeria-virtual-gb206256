@@ -5,9 +5,10 @@ import tempfile
 from pathlib import Path
 
 # La configuración se fija ANTES de importar la app (usa una base y una carpeta temporales).
+# TEST_DATABASE_URL permite correr la suite contra PostgreSQL real (p.ej. staging).
 TMP = Path(tempfile.mkdtemp(prefix="galeria_test_"))
 os.environ.update(
-    DATABASE_URL=f"sqlite:///{TMP}/test.db",
+    DATABASE_URL=os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{TMP}/test.db",
     SECRET_KEY="k" * 48,
     UPLOAD_DIR=str(TMP / "uploads"),
     RATE_LIMIT_ENABLED="false",

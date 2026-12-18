@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import (
     JSON, Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, SmallInteger, String, Text,
+    false, true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.types import TypeDecorator
@@ -42,7 +43,7 @@ class Usuario(Base):
     nombre: Mapped[str] = mapped_column(String(80))
     password_hash: Mapped[str] = mapped_column(String(255))
     rol: Mapped[str] = mapped_column(String(20), default="usuario", server_default="usuario")
-    activo: Mapped[bool] = mapped_column(Boolean, default=True, server_default="1")
+    activo: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     avatar_url: Mapped[str | None] = mapped_column(Text)
     bio_es: Mapped[str | None] = mapped_column(Text)
     bio_en: Mapped[str | None] = mapped_column(Text)
@@ -87,7 +88,7 @@ class Obra(Base):
     tipo: Mapped[str] = mapped_column(String(20))
     estado: Mapped[str] = mapped_column(String(20), default="pendiente", server_default="pendiente")
     motivo_rechazo: Mapped[str | None] = mapped_column(Text)
-    destacada: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
+    destacada: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     vistas: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     creado_en: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     actualizado_en: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)

@@ -8,17 +8,17 @@ from app.config import settings
 from app.db import Base
 
 config = context.config
-config.set_main_option("sqlalchemy.url", settings.database_url.replace("%", "%%"))
+config.set_main_option("sqlalchemy.url", settings.sqlalchemy_url.replace("%", "%%"))
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
-IS_SQLITE = settings.database_url.startswith("sqlite")
+IS_SQLITE = settings.sqlalchemy_url.startswith("sqlite")
 
 
 def run_migrations_offline() -> None:
     context.configure(
-        url=settings.database_url, target_metadata=target_metadata, literal_binds=True,
+        url=settings.sqlalchemy_url, target_metadata=target_metadata, literal_binds=True,
         dialect_opts={"paramstyle": "named"}, render_as_batch=IS_SQLITE,
     )
     with context.begin_transaction():

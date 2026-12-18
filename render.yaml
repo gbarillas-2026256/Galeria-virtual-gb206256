@@ -1,0 +1,41 @@
+# Blueprint de Render para el backend (Galería Chaos API).
+# En Render: New + -> Blueprint -> elige este repo. Las variables con "sync: false"
+# se rellenan en el panel (no se guardan en git). Ver backend/README.md.
+services:
+  - type: web
+    name: galeria-chaos-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: sh scripts/start.sh
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_ORIGINS
+        value: https://galeria-virtual-gb206256.efrainbarillas19.workers.dev,http://localhost:5173
+      - key: ACCESS_TOKEN_MINUTES
+        value: "60"
+      - key: STORAGE_BACKEND
+        value: s3
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_REGION
+        sync: false
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: S3_PUBLIC_BASE_URL
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

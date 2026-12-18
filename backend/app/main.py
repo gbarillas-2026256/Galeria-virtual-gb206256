@@ -60,4 +60,6 @@ def health():
 for router in (auth.router, artworks.router, me.router, artists.router, admin.router):
     app.include_router(router, prefix="/api")
 
-app.mount("/uploads", StaticFiles(directory=storage.UPLOAD_ROOT), name="uploads")
+if storage.IS_LOCAL:
+    # Con storage S3/R2 las imágenes se sirven directo desde el bucket (URLs absolutas).
+    app.mount("/uploads", StaticFiles(directory=storage.UPLOAD_ROOT), name="uploads")

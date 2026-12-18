@@ -9,4 +9,5 @@ python-multipart>=0.0.9
 pillow>=10.4
 email-validator>=2.2,<3
 slowapi>=0.1.9,<1
-# psycopg[binary]>=3.2   # Postgres (Supabase/Neon) cuando se migre fuera de SQLite
+psycopg[binary]>=3.2,<4   # PostgreSQL (Supabase/Neon/Render)
+boto3>=1.34,<2            # Storage S3-compatible (Supabase Storage / Cloudflare R2 / AWS S3)
