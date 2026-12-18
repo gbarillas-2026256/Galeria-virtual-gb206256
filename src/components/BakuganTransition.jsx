@@ -145,7 +145,7 @@ function frame(ctx, w, h, t, time, mobile, message) {
 const BakuganTransition = forwardRef(function BakuganTransition(_, ref) {
   const { t } = useI18n()
   const message = useRef('')
-  message.current = t('loading.connecting')
+  message.current = t('transition.connecting')
   const canvasRef = useRef(null)
   const running = useRef(false)
   const raf = useRef(0)

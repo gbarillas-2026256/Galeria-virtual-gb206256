@@ -36,6 +36,7 @@ export const translations = {
     'footer.text': 'Galería Chaos · hecho en Guatemala',
 
     'loading.connecting': 'CONECTANDO AL SISTEMA CHAOS…',
+    'transition.connecting': 'CONECTANDO AL SISTEMA CHAOS…',
 
     'types.fuego': 'Fuego · Óleo', 'types.agua': 'Agua · Acrílico', 'types.electrico': 'Eléctrico · Digital',
     'types.planta': 'Planta · Acuarela', 'types.acero': 'Acero · Grafito', 'types.espectro': 'Espectro · Otaku',
@@ -137,6 +138,7 @@ export const translations = {
     'footer.text': 'Chaos Gallery · made in Guatemala',
 
     'loading.connecting': 'CONNECTING TO CHAOS SYSTEM…',
+    'transition.connecting': 'CONNECTING TO CHAOS SYSTEM…',
 
     'types.fuego': 'Fire · Oil', 'types.agua': 'Water · Acrylic', 'types.electrico': 'Electric · Digital',
     'types.planta': 'Grass · Watercolor', 'types.acero': 'Steel · Graphite', 'types.espectro': 'Ghost · Otaku',
