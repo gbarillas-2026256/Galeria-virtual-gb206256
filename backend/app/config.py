@@ -4,7 +4,11 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    # hide_input_in_errors: si falta/está mal una variable, el error NO debe imprimir el valor recibido
+    # (podría mostrar trozos de DATABASE_URL con la contraseña o de las claves S3 en los logs).
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", extra="ignore", hide_input_in_errors=True
+    )
 
     database_url: str = "sqlite:///./galeria.db"
     # Sin valor por defecto a propósito: no se arranca con una clave insegura.
@@ -16,8 +20,17 @@ class Settings(BaseSettings):
     upload_dir: str = "uploads"
     max_upload_mb: int = 5
     rate_limit_enabled: bool = True
+    # Cabecera con la IP real del cliente puesta por un proxy confiable (p. ej. CF-Connecting-IP en Render,
+    # que Cloudflare escribe y protege). Vacía en local: se usa la IP de la conexión. Nunca uses X-Forwarded-For.
+    trusted_client_ip_header: str | None = None
     # Solo lo usa scripts/create_admin.py como valor por defecto (nunca promueve desde el registro).
     admin_email: str | None = None
+
+    # Pool de conexiones (solo PostgreSQL). En el Session pooler de Supabase (puerto 5432) cada conexión
+    # del pool ocupa una conexión real y el máximo de clientes lo fija el "Pool Size" del proyecto:
+    # un valor pequeño evita agotarlo con un solo servicio.
+    db_pool_size: int = Field(5, ge=1, le=50)
+    db_max_overflow: int = Field(2, ge=0, le=50)
 
     # Almacenamiento de imágenes: "local" (desarrollo, guarda en UPLOAD_DIR) o
     # "s3" (producción: Supabase Storage, Cloudflare R2 o AWS S3; API S3-compatible).

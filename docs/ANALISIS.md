@@ -1,5 +1,7 @@
 # Análisis completo — Galería de Arte Virtual (Evangelion · Pokédex · Bakugan)
 
+> **Nota de estado (diciembre 2026):** este documento conserva el análisis y el roadmap iniciales. El estado desplegado vigente está en [`README.md`](../README.md) y [`backend/README.md`](../backend/README.md): frontend en Cloudflare Workers, API en Render Free (Virginia), PostgreSQL y Storage en Supabase. Las referencias a Cloudflare Pages, R2 y SQLite en este texto corresponden a decisiones iniciales ya reemplazadas.
+
 ## 1. Sitios de referencia
 
 ### Levitic Pro Audio (`levitic-pro-audio-gt-a.pages.dev`)
@@ -26,12 +28,12 @@ Sitio multipágina con rutas por idioma (`/es/...`, `/en/...`), toggle ES/EN en 
 
 | Capa | Elección | Nota |
 |---|---|---|
-| Frontend | React + Vite + Tailwind 3 + React Router 6 | Desplegado en Cloudflare Pages |
+| Frontend | React + Vite + Tailwind 3 + React Router 6 | Desplegado en Cloudflare Workers (activos estáticos) |
 | i18n | Diccionario `translations.js` + `data-i18n` + `data-lang` | Mismo patrón del CV interactivo |
 | Animación | CSS + Canvas 2D | Sin WebGL/Three.js |
 | Backend | FastAPI (Python) + JWT | Fase 2 |
 | BD | SQLite (local) → PostgreSQL/Supabase (producción) | SQLite en hosting gratuito con disco efímero se pierde al reiniciar |
-| Imágenes | Fase 1: carpeta `public/art/`; Fase 3+: Cloudflare R2 | Guardar la URL en la BD, no el binario |
+| Imágenes | Fase 1: carpeta `public/art/`; producción: Supabase Storage (bucket público `galeria`) vía API S3-compatible | Guardar la URL en la BD, no el binario |
 
 ## 3. Arquitectura
 
@@ -82,7 +84,7 @@ Los textos bilingües se guardan en columnas `_es` / `_en` y la API los devuelve
 ### Flujo de subida de obra
 1. El artista entra a `/subir` (JWT).
 2. Formulario: imagen (JPG/PNG/WebP, máx. 5 MB) + título, tipo, técnica, año, medidas, origen, referencias (lista), créditos, descripción, publicación de Instagram, en ES y EN.
-3. El backend valida, redimensiona (máx. 1600 px, genera miniatura), sube a R2 y crea la obra con `status = pending` (el admin publica directo).
+3. El backend valida, redimensiona (máx. 1600 px, genera miniatura), sube a Supabase Storage y crea la obra con `status = pending` (el admin publica directo).
 4. El admin la aprueba en `/admin` (puede destacarla) y aparece en la galería con el siguiente número de Pokédex.
 
 ### i18n
@@ -94,7 +96,7 @@ Los textos bilingües se guardan en columnas `_es` / `_en` y la API los devuelve
 ## 4. Diseño
 
 - **Paleta:** rojo NERV `#EF4036`, carbón `#0B0B0D`, panel `#141417`, plata `#B8BCC4`, blanco; acentos púrpura `#7B3FE4` (Eva-01) y verde `#9EF01A`.
-- **Tipografías:** Generador Rex (títulos grandes), Orbitron (títulos pequeños y respaldo), Share Tech Mono (datos). Generador Rex solo tiene letras A–Z, sin números ni tildes: se limita con `unicode-range`.
+- **Tipografías:** Orbitron (títulos y respaldo), Share Tech Mono (datos). Generador Rex no está disponible actualmente y se retiró su `@font-face`; si se incorpora en el futuro, solo tiene letras A–Z y se limita con `unicode-range`.
 - **HUD/MAGI:** esquinas con corchetes (`.hud`), scanlines globales, radar giratorio, barras de carga/captura, parpadeo de estado.
 - **Transición Bakugan (Canvas 2D):** ~1.2 s en escritorio: 1) la carta aparece y gira (0–20 %); 2) se abre en dos mitades dejando ver el portal (20–50 %); 3) el portal crece hasta cubrir la pantalla y ahí cambia la ruta (50–78 %); 4) un agujero circular revela la página nueva (80–100 %). En móvil (≤768 px o puntero táctil): 450 ms, solo portal + revelado, sin carta ni anillos, DPR 1. Con `prefers-reduced-motion` no hay animación. Sin sonido.
 - **Wireframes (conceptuales):**
@@ -110,11 +112,11 @@ Los textos bilingües se guardan en columnas `_es` / `_en` y la API los devuelve
 
 | Fase | Contenido | Resultado |
 |---|---|---|
-| 1 (hecha) | Frontend + mock + Evangelion + Pokédex + Bakugan + ES/EN | Sitio en `*.pages.dev` |
+| 1 (hecha) | Frontend + mock + Evangelion + Pokédex + Bakugan + ES/EN | Sitio publicado en Cloudflare Workers |
 | 2 | FastAPI + SQLite + registro/login (JWT) + `useGalleryData` contra la API | Usuarios reales |
 | 3 | Subida de obras con metadatos + almacenamiento de imágenes | Galería con tus ~20 obras |
 | 4 | Panel admin (aprobar/destacar/borrar), filtros server-side, comentarios | Multiusuario moderado |
-| 5 | Migrar a PostgreSQL/Supabase, SEO (rutas `/es` `/en`, sitemap, og:image), analítica, dominio `.com.gt` | Producción |
+| 5 (base hecha en 2.5) | Migrar a PostgreSQL/Supabase, SEO (rutas `/es` `/en`, sitemap, og:image), analítica, dominio `.com.gt` | PostgreSQL y Storage en Supabase + despliegue Render/Cloudflare completados; SEO y dominio propio pendientes |
 
 ## 6. Backlog técnico
 
@@ -122,12 +124,12 @@ Los textos bilingües se guardan en columnas `_es` / `_en` y la API los devuelve
 |---|---|---|---|
 | 1 | Poner archivo Generador Rex en `public/fonts/` y revisar títulos | Alta | 0.5 h |
 | 2 | Reemplazar mock por tus obras reales (WebP, ≤ 1600 px) | Alta | 3–4 h |
-| 3 | Desplegar en Cloudflare Pages | Alta | 1 h |
+| 3 (hecha) | Desplegar en Cloudflare Workers | Alta | 1 h |
 | 4 | Enlace profundo a obra (`?obra=id`) | Media | 2 h |
 | 5 | FastAPI: modelos, `/artworks`, `/artists` | Alta | 1 día |
 | 6 | Registro/login JWT + hash de contraseñas (argon2/bcrypt) | Alta | 1 día |
 | 7 | Formulario de subida + validación de imágenes | Alta | 1.5 días |
-| 8 | Almacenamiento en R2 + miniaturas | Media | 0.5 día |
+| 8 | Almacenamiento S3-compatible (Supabase Storage) + miniaturas | Media | 0.5 día |
 | 9 | Panel admin | Media | 1.5 días |
 | 10 | Rate limiting, CORS estricto, límites de tamaño | Alta | 0.5 día |
 | 11 | Tabla `seen` por usuario | Baja | 0.5 día |
@@ -149,21 +151,21 @@ Datos verificados el 13/12/2026 en páginas de registradores; los **precios camb
    - EuroDNS: ≈ €115 al año + €28 de instalación.
    - Algunos piden **mínimo 2 años** y Gandi indica un procedimiento especial con documentos para titulares ubicados en Guatemala. Revisa eso antes de comprar, o consulta directamente en `www.gt`.
 4. **Compra:** busca el nombre, regístralo a tu nombre (nombre legal, correo y teléfono reales: sirven para recuperarlo), activa renovación automática y guarda el acceso al panel del registrador.
-5. **Conéctalo a Cloudflare Pages:**
-   1. En Cloudflare: *Workers & Pages → tu proyecto → Custom domains → Set up a custom domain* e ingresa `tudominio.com.gt`.
+5. **Conéctalo al Worker de Cloudflare del frontend:**
+   1. En Cloudflare: *Workers & Pages → tu Worker → Settings → Domains & Routes → Add custom domain* e ingresa `tudominio.com.gt`.
    2. Cloudflare te pedirá agregar el dominio a tu cuenta (plan gratis) y te dará **dos nameservers**.
    3. En el panel del registrador, cambia los *nameservers* por los de Cloudflare. Puede tardar de minutos a 24–48 h.
-   4. Cloudflare crea el registro `CNAME` hacia `galeria-virtual.pages.dev` y emite el certificado HTTPS automáticamente.
+   4. Cloudflare configura el enrutamiento del dominio hacia el Worker y emite el certificado HTTPS automáticamente.
    5. Opcional: redirige `www` al dominio raíz.
-6. **Backend en Fase 2:** usa un subdominio (`api.tudominio.com.gt`) con otro `CNAME` hacia el servicio donde corra FastAPI, y agrégalo a `allow_origins` de CORS.
+6. **Backend:** si usas un subdominio (`api.tudominio.com.gt`), apúntalo al servicio de Render y agrega el dominio del frontend a `ALLOWED_ORIGINS` (CORS) en el backend.
 7. **Correo:** reenvío gratuito con Cloudflare Email Routing o el correo incluido por el registrador.
 
 ## 8. Fase 2: pasar del mock a la API
 
-1. `.env.local` → `VITE_API_URL=http://localhost:8000` (y la misma variable en Cloudflare Pages).
+1. `.env.local` → `VITE_API_URL=http://localhost:8000` (y la misma variable como variable de build en el Worker de Cloudflare).
 2. Cambiar solo `src/data/useGalleryData.js` para pedir `/artworks` y `/artists` (convertirlo en *provider* para pedir una sola vez); los componentes no cambian.
 3. FastAPI debe devolver el mismo formato que `mockData.js` (campos bilingües `{es,en}`, `no`, `image`, `artistId`).
-4. CORS: `allow_origins=["https://galeria-virtual.pages.dev", "http://localhost:5173"]`.
+4. CORS: `ALLOWED_ORIGINS` con `https://galeria-virtual-gb206256.efrainbarillas19.workers.dev` y `http://localhost:5173`.
 5. Endpoints mínimos: `GET /artworks`, `GET /artists`, `POST /auth/register`, `POST /auth/login`, `POST /artworks`, `PATCH /admin/artworks/{id}`.
 
 ## 9. Preguntas abiertas

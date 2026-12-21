@@ -1,6 +1,8 @@
 # Blueprint de Render para el backend (Galería Chaos API).
 # En Render: New + -> Blueprint -> elige este repo. Las variables con "sync: false"
-# se rellenan en el panel (no se guardan en git). Ver backend/README.md.
+# son SECRETAS (o dependen de ti) y se rellenan en el panel: no se guardan en git.
+# Los valores públicos del proyecto Supabase (endpoint, bucket, región, URL pública) sí van aquí.
+# Ver backend/README.md.
 services:
   - type: web
     name: galeria-chaos-api
@@ -19,23 +21,27 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: ALLOWED_ORIGINS
-        value: https://galeria-virtual-gb206256.efrainbarillas19.workers.dev,http://localhost:5173
+        # Solo el frontend publicado. Si añades dominio propio (.com.gt), agrégalo aquí separado por comas.
+        value: https://galeria-virtual-gb206256.efrainbarillas19.workers.dev
+      - key: TRUSTED_CLIENT_IP_HEADER
+        # Cloudflare escribe y protege esta cabecera delante de Render; X-Forwarded-For es falsificable.
+        value: CF-Connecting-IP
       - key: ACCESS_TOKEN_MINUTES
         value: "60"
       - key: STORAGE_BACKEND
         value: s3
       - key: S3_ENDPOINT
-        sync: false
+        value: https://orstgpunxyxzridbrvso.storage.supabase.co/storage/v1/s3
       - key: S3_REGION
-        sync: false
+        value: us-east-1
       - key: S3_BUCKET
-        sync: false
+        value: galeria
       - key: S3_ACCESS_KEY_ID
         sync: false
       - key: S3_SECRET_ACCESS_KEY
         sync: false
       - key: S3_PUBLIC_BASE_URL
-        sync: false
+        value: https://orstgpunxyxzridbrvso.supabase.co/storage/v1/object/public/galeria
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD

@@ -11,7 +11,7 @@ export default {
         eva: { purple: '#7B3FE4', green: '#9EF01A' },
       },
       fontFamily: {
-        rex: ['"Generador Rex"', 'Orbitron', 'sans-serif'],
+        rex: ['Orbitron', 'sans-serif'], // títulos grandes (.title-rex); sin fuente propia por ahora
         tech: ['Orbitron', 'sans-serif'],
         mono: ['"Share Tech Mono"', 'ui-monospace', 'monospace'],
       },

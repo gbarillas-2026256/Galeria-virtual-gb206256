@@ -1,0 +1,12 @@
+// PROPUESTA, no activa. Para adoptarla: copiar a la raíz como wrangler.jsonc (ver docs/CLOUDFLARE.md).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Debe coincidir EXACTAMENTE con el nombre del Worker que ya existe en Cloudflare.
+  "name": "galeria-virtual-gb206256",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./dist",
+    // Rutas del SPA (/galeria, /artista/x, /admin…) devuelven index.html al recargar o abrir un enlace directo.
+    "not_found_handling": "single-page-application"
+  }
+}

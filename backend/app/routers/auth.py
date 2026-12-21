@@ -75,5 +75,5 @@ async def upload_avatar(
     new_url = await run_in_threadpool(process_avatar, raw)
     old_url, user.avatar_url = user.avatar_url, new_url
     db.commit()
-    storage.delete(old_url)
+    await run_in_threadpool(storage.delete, old_url)
     return user_out(user)

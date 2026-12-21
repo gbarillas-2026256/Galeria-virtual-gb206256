@@ -251,3 +251,53 @@ def test_rate_limit(client):
         limiter.enabled = False
         limiter.reset()
     assert codes[:10] == [401] * 10 and codes[10:] == [429, 429]
+
+
+def test_rate_limit_uses_trusted_header_and_ignores_x_forwarded_for(client, monkeypatch):
+    from app.config import settings
+    from app.limiter import limiter
+
+    monkeypatch.setattr(settings, "trusted_client_ip_header", "CF-Connecting-IP")
+    limiter.enabled = True
+    limiter.reset()
+    try:
+        codes = [
+            client.post(
+                "/api/auth/login",
+                json={"email": "a@correo.com", "password": "mala"},
+                headers={"CF-Connecting-IP": "203.0.113.10", "X-Forwarded-For": f"198.51.100.{i + 1}"},
+            ).status_code
+            for i in range(12)
+        ]
+        other_ip = client.post(
+            "/api/auth/login",
+            json={"email": "a@correo.com", "password": "mala"},
+            headers={"CF-Connecting-IP": "203.0.113.11"},
+        ).status_code
+    finally:
+        limiter.enabled = False
+        limiter.reset()
+    assert codes[:10] == [401] * 10 and codes[10:] == [429, 429]
+    assert other_ip == 401
+
+
+def test_rate_limit_invalid_trusted_header_falls_back_to_connection_ip(client, monkeypatch):
+    from app.config import settings
+    from app.limiter import limiter
+
+    monkeypatch.setattr(settings, "trusted_client_ip_header", "CF-Connecting-IP")
+    limiter.enabled = True
+    limiter.reset()
+    try:
+        codes = [
+            client.post(
+                "/api/auth/login",
+                json={"email": "a@correo.com", "password": "mala"},
+                headers={"CF-Connecting-IP": "no-es-una-ip", "X-Forwarded-For": f"198.51.100.{i + 1}"},
+            ).status_code
+            for i in range(12)
+        ]
+    finally:
+        limiter.enabled = False
+        limiter.reset()
+    assert codes[:10] == [401] * 10 and codes[10:] == [429, 429]

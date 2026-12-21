@@ -4,8 +4,30 @@ import shutil
 import tempfile
 from pathlib import Path
 
+import pytest
+from sqlalchemy.engine import make_url
+
+
+
+def assert_safe_test_db(url: str) -> None:
+    """La suite hace drop_all/create_all en cada prueba: solo se permite en bases de PRUEBAS.
+
+    Evita borrar por accidente la base de producción si alguien pega su DATABASE_URL en
+    TEST_DATABASE_URL. Exige que el nombre de la base contenga "test".
+    """
+    name = make_url(url).database or ""
+    if "test" not in name.lower():
+        pytest.exit(
+            f"TEST_DATABASE_URL apunta a la base '{name}': la suite BORRA y recrea las tablas. "
+            "Usa una base de pruebas cuyo nombre contenga 'test' (p. ej. galeria_test).",
+            returncode=2,
+        )
+
+
 # La configuración se fija ANTES de importar la app (usa una base y una carpeta temporales).
-# TEST_DATABASE_URL permite correr la suite contra PostgreSQL real (p.ej. staging).
+# TEST_DATABASE_URL permite correr la suite contra PostgreSQL real (solo bases con "test" en el nombre).
+if os.environ.get("TEST_DATABASE_URL"):
+    assert_safe_test_db(os.environ["TEST_DATABASE_URL"])
 TMP = Path(tempfile.mkdtemp(prefix="galeria_test_"))
 os.environ.update(
     DATABASE_URL=os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{TMP}/test.db",
@@ -15,7 +37,6 @@ os.environ.update(
     ALLOWED_ORIGINS="http://localhost:5173,https://front.example.org",
 )
 
-import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from PIL import Image  # noqa: E402
 from sqlalchemy import select  # noqa: E402

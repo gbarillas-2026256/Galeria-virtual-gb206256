@@ -130,8 +130,7 @@ async def create_artwork(
         db.commit()
     except Exception:
         db.rollback()
-        storage.delete(url)
-        storage.delete(thumb)
+        await run_in_threadpool(storage.delete_many, [url, thumb])
         raise
     obra.usuario = user
     return artwork_out(obra, private=True)
@@ -184,11 +183,9 @@ async def update_artwork(
         db.commit()
     except Exception:
         db.rollback()
-        for f in new_files:
-            storage.delete(f)
+        await run_in_threadpool(storage.delete_many, new_files)
         raise
-    for f in old_files:
-        storage.delete(f)
+    await run_in_threadpool(storage.delete_many, old_files)
     return artwork_out(obra, private=True)
 
 

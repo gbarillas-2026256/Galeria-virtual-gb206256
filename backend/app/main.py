@@ -32,6 +32,11 @@ app.add_middleware(
 )
 
 
+@app.exception_handler(storage.StorageError)
+async def _storage_unavailable(request: Request, exc: storage.StorageError):
+    return JSONResponse({"detail": "Almacenamiento de imágenes no disponible, intenta de nuevo"}, status_code=503)
+
+
 @app.exception_handler(RateLimitExceeded)
 async def _rate_limited(request: Request, exc: RateLimitExceeded):
     return JSONResponse({"detail": "Demasiadas peticiones, intenta de nuevo en un momento"}, status_code=429)

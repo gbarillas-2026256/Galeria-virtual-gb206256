@@ -14,6 +14,11 @@ from .config import settings
 
 logger = logging.getLogger(__name__)
 
+
+class StorageError(RuntimeError):
+    """El almacenamiento externo (S3) no respondió o rechazó la operación."""
+
+
 UPLOAD_ROOT = Path(settings.upload_dir).resolve()
 URL_PREFIX = "/uploads"
 SUBDIRS = ("obras", "avatars")
@@ -54,7 +59,15 @@ def _s3_client():
                     aws_access_key_id=settings.s3_access_key_id,
                     aws_secret_access_key=settings.s3_secret_access_key,
                     # Supabase Storage y R2 funcionan con path-style; Supabase lo exige.
-                    config=Config(signature_version="s3v4", s3={"addressing_style": "path"}),
+                    config=Config(
+                        signature_version="s3v4",
+                        s3={"addressing_style": "path"},
+                        # Sin esto boto3 espera hasta 60 s por intento y reintenta: una caída del bucket
+                        # dejaría colgado el único proceso del servicio gratuito.
+                        connect_timeout=5,
+                        read_timeout=20,
+                        retries={"total_max_attempts": 3, "mode": "standard"},
+                    ),
                 )
     return _client
 
@@ -69,13 +82,17 @@ def save_bytes(subdir: str, filename: str, data: bytes) -> str:
         raise ValueError("subdirectorio no permitido")
     if not IS_LOCAL:
         key = f"{subdir}/{filename}"
-        _s3_client().put_object(
-            Bucket=settings.s3_bucket,
-            Key=key,
-            Body=data,
-            ContentType=CONTENT_TYPES.get(Path(filename).suffix.lower(), "application/octet-stream"),
-            CacheControl="public, max-age=31536000, immutable",
-        )
+        try:
+            _s3_client().put_object(
+                Bucket=settings.s3_bucket,
+                Key=key,
+                Body=data,
+                ContentType=CONTENT_TYPES.get(Path(filename).suffix.lower(), "application/octet-stream"),
+                CacheControl="public, max-age=31536000, immutable",
+            )
+        except Exception as exc:  # BotoCoreError, ClientError, timeouts...
+            logger.error("No se pudo subir %s al bucket: %s", key, exc)
+            raise StorageError(f"No se pudo guardar {key}") from exc
         return _public_base() + key
     (UPLOAD_ROOT / subdir / filename).write_bytes(data)
     return f"{URL_PREFIX}/{subdir}/{filename}"
@@ -100,3 +117,9 @@ def delete(url: str | None) -> None:
     target = (UPLOAD_ROOT / url[len(URL_PREFIX) + 1 :]).resolve()
     if UPLOAD_ROOT in target.parents and target.is_file():
         target.unlink(missing_ok=True)
+
+
+def delete_many(urls) -> None:
+    """Borra varios archivos propios (ignora vacíos). Pensado para llamarse en un hilo aparte."""
+    for url in urls:
+        delete(url)

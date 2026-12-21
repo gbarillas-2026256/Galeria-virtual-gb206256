@@ -55,7 +55,11 @@ def process_artwork_image(data: bytes) -> tuple[str, str]:
     thumb.thumbnail((THUMB_MAX, THUMB_MAX))
     name = storage.random_name()
     url = storage.save_bytes("obras", f"{name}.webp", _webp_bytes(main))
-    thumb_url = storage.save_bytes("obras", f"{name}_thumb.webp", _webp_bytes(thumb))
+    try:
+        thumb_url = storage.save_bytes("obras", f"{name}_thumb.webp", _webp_bytes(thumb))
+    except Exception:
+        storage.delete(url)  # evita dejar la imagen principal sin miniatura ni registro
+        raise
     return url, thumb_url
 
 
