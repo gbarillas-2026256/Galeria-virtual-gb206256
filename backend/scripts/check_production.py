@@ -43,6 +43,11 @@ def client_uses_ssl(conn) -> bool | None:
         inner = getattr(raw, "dbapi_connection", None)
     if inner is not None:
         raw = inner
+    pgconn = getattr(raw, "pgconn", None)
+    if pgconn is not None:
+        ssl_in_use = getattr(pgconn, "ssl_in_use", None)
+        if ssl_in_use is not None:
+            return bool(ssl_in_use)
     ssl_in_use = getattr(getattr(raw, "info", None), "ssl_in_use", None)
     return ssl_in_use if isinstance(ssl_in_use, bool) else None
 
