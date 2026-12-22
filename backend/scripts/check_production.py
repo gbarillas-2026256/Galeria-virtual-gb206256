@@ -31,6 +31,22 @@ def report(status: str, message: str) -> None:
     print(f"[{status:<4}] {message}")
 
 
+def client_uses_ssl(conn) -> bool | None:
+    """TLS visto desde el cliente (psycopg3).
+
+    No usar pg_stat_ssl: a través del pooler de Supabase (Supavisor) esa vista describe la
+    conexión interna pooler→PostgreSQL (puede ir sin TLS), no la del cliente→pooler.
+    """
+    raw = getattr(conn, "connection", None)
+    inner = getattr(raw, "driver_connection", None)
+    if inner is None:
+        inner = getattr(raw, "dbapi_connection", None)
+    if inner is not None:
+        raw = inner
+    ssl_in_use = getattr(getattr(raw, "info", None), "ssl_in_use", None)
+    return ssl_in_use if isinstance(ssl_in_use, bool) else None
+
+
 def check_db() -> bool:
     from alembic.config import Config
     from alembic.script import ScriptDirectory
@@ -52,12 +68,12 @@ def check_db() -> bool:
             if not IS_SQLITE:
                 version = conn.execute(text("select version()")).scalar().split(",")[0]
                 report("OK", f"Conexión a PostgreSQL ({where}) en {ms:.0f} ms · {version}")
-                try:
-                    ssl = conn.execute(text("select ssl from pg_stat_ssl where pid = pg_backend_pid()")).scalar()
-                    report("OK" if ssl else "WARN", "Conexión cifrada con SSL" if ssl else
+                ssl = client_uses_ssl(conn)
+                if ssl is None:
+                    report("WARN", "No se pudo comprobar SSL del cliente (driver sin información TLS)")
+                else:
+                    report("OK" if ssl else "WARN", "Conexión cifrada con SSL (cliente → servidor)" if ssl else
                            "La conexión NO usa SSL (agrega ?sslmode=require a DATABASE_URL en producción)")
-                except Exception:
-                    report("WARN", "No se pudo comprobar SSL (pg_stat_ssl no disponible)")
             else:
                 report("OK", f"Conexión a SQLite en {ms:.0f} ms")
 

@@ -30,7 +30,7 @@ Abre <http://localhost:8000/docs>. Pulsa **Authorize** e ingresa el token que de
 pytest -q
 ```
 
-Las `60` pruebas usan una base SQLite y una carpeta temporales; no tocan tus datos. Incluyen pruebas con un S3 emulado (`moto`, en `requirements-dev.txt`), del script `start.sh` y de las migraciones de Alembic. En Windows sin `sh` POSIX se omiten las 5 pruebas de `scripts/start.sh` (se ejecutan con Git Bash o WSL).
+Las `61` pruebas usan una base SQLite y una carpeta temporales; no tocan tus datos. Incluyen pruebas con un S3 emulado (`moto`, en `requirements-dev.txt`), del script `start.sh` y de las migraciones de Alembic. En Windows sin `sh` POSIX se omiten las 5 pruebas de `scripts/start.sh` (se ejecutan con Git Bash o WSL).
 
 Para correrlas contra un PostgreSQL real:
 
